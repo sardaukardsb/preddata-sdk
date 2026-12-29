@@ -6,7 +6,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Sardaukar Data" }]
-keywords = ["prediction-markets", "polymarket", "polymarket-us", "hyperliquid", "popdex", "orderbook", "parquet", "quant", "market-data"]
+keywords = ["prediction-markets", "polymarket", "polymarket-us", "kalshi", "hyperliquid", "popdex", "orderbook", "parquet", "quant", "market-data"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Financial and Insurance Industry",

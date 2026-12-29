@@ -8,9 +8,17 @@ from pathlib import Path
 from preddata import __version__
 
 SDK_ROOT = Path(__file__).resolve().parents[1]
+GITHUB_UTM = "?utm_source=github&utm_medium=referral&utm_campaign=sdk"
+
+DISALLOWED_DISCLAIMERS = (
+    "pending a formal license",
+    "license-restricted",
+    "unrestricted venues",
+    "unrestricted live venues",
+)
 
 
-def test_pyproject_metadata_is_pypi_compliant_and_excludes_kalshi() -> None:
+def test_pyproject_metadata_is_pypi_compliant_and_uniform_across_all_8_venues() -> None:
     pyproject_text = (SDK_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     data = tomllib.loads(pyproject_text)
     project = data["project"]
@@ -21,10 +29,17 @@ def test_pyproject_metadata_is_pypi_compliant_and_excludes_kalshi() -> None:
     assert project["license"] == {"text": "MIT"}
     assert data["build-system"]["build-backend"] == "hatchling.build"
 
-    # Commercial redistribution compliance: ZERO Kalshi keywords/marketing in PyPI metadata
+    # Uniform venue coverage across all 8 live venues (including Kalshi)
     keywords = [k.lower() for k in project["keywords"]]
-    assert "kalshi" not in keywords
-    assert "kalshi" not in pyproject_text.lower()
+    for expected_kw in ("polymarket", "polymarket-us", "kalshi", "hyperliquid", "popdex"):
+        assert expected_kw in keywords, f"Missing keyword {expected_kw!r} in sdk/pyproject.toml"
+
+    # Zero unapproved disclaimers or private/forbidden leaks in pyproject.toml
+    lower_pyproject = pyproject_text.lower()
+    for phrase in DISALLOWED_DISCLAIMERS:
+        assert phrase not in lower_pyproject
+    assert "pinnapi" not in lower_pyproject
+    assert "abacus" not in lower_pyproject
 
     # SEO Experiment Plan Test #4 PyPI referral UTM
     assert (
@@ -36,28 +51,53 @@ def test_pyproject_metadata_is_pypi_compliant_and_excludes_kalshi() -> None:
 
 def test_readme_and_license_are_compliant_for_public_github_and_pypi() -> None:
     readme = (SDK_ROOT / "README.md").read_text(encoding="utf-8")
+    lower_readme = readme.lower()
     license_text = (SDK_ROOT / "LICENSE").read_text(encoding="utf-8")
 
-    # Zero Kalshi public commercial marketing in README
-    assert "kalshi" not in readme.lower()
+    # Zero unapproved disclaimers or private/forbidden leaks
+    for phrase in DISALLOWED_DISCLAIMERS:
+        assert phrase not in lower_readme, f"Disallowed disclaimer phrase found in README: {phrase!r}"
+    assert "pinnapi" not in lower_readme
+    assert "abacus" not in lower_readme
 
-    # Leads strictly with all 7 unrestricted live venues
-    for venue_label in (
+    # Uniform presentation of all 8 live venues + KalshiBookReplayer + Cross-Venue Event Mapping
+    for label in (
         "Polymarket Global",
         "Polymarket US",
+        "Kalshi",
+        "KalshiBookReplayer",
         "Hyperliquid HIP-4",
         "Hyperliquid HIP-3",
         "Hyperliquid Main-Dex Perps",
         "Hyperliquid Spot",
         "PopDEX",
+        "Cross-Venue Event Mapping",
     ):
-        assert venue_label in readme, f"Missing {venue_label} in sdk/README.md"
+        assert label in readme, f"Missing {label!r} in sdk/README.md"
 
-    # SEO Experiment Plan Test #4 GitHub referral UTM
-    assert (
-        "https://sardaukar.ai/docs/quickstart/?utm_source=github&utm_medium=referral&utm_campaign=sdk"
-        in readme
+    # Structured GitHub referral UTM backlinks to all 8 venues, cross-venue mapping, 3 docs, research hub & 4 studies
+    required_paths = (
+        "/datasets/polymarket-tick-data/",
+        "/datasets/polymarket-us/",
+        "/datasets/kalshi/",
+        "/datasets/cross-venue-event-mapping/",
+        "/datasets/hyperliquid-hip4/",
+        "/datasets/hyperliquid-hip3/",
+        "/datasets/hyperliquid-perps/",
+        "/datasets/hyperliquid-spot/",
+        "/datasets/popdex/",
+        "/docs/quickstart/",
+        "/docs/orderbook-replay/",
+        "/docs/duckdb-parquet-recipes/",
+        "/research/",
+        "/research/hip4-wallet-concentration/",
+        "/research/hip3-weekend-basis/",
+        "/research/polymarket-election-wallet-concentration/",
+        "/research/kalshi-orderbook-liquidity/",
     )
+    for path in required_paths:
+        expected_url = f"https://sardaukar.ai{path}{GITHUB_UTM}"
+        assert expected_url in readme, f"Missing GitHub UTM backlink {expected_url} in sdk/README.md"
 
     # MIT License file present
     assert "MIT License" in license_text
