@@ -1,0 +1,51 @@
+[project]
+name = "preddata-sdk"
+version = "0.2.0"
+description = "Open-source Python client & deterministic multi-venue L2 order-book replayers for Sardaukar Data Parquet archives"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Sardaukar Data" }]
+keywords = ["prediction-markets", "polymarket", "polymarket-us", "hyperliquid", "popdex", "orderbook", "parquet", "quant", "market-data"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "duckdb>=1.1.0",
+    "httpx>=0.27.0",
+    "pyarrow>=17.0.0",
+]
+
+[project.urls]
+Homepage = "https://sardaukar.ai"
+Documentation = "https://sardaukar.ai/docs/quickstart/?utm_source=pypi&utm_medium=referral&utm_campaign=sdk"
+Repository = "https://github.com/sardaukardsb/preddata-sdk"
+
+[project.optional-dependencies]
+polars = [
+    "polars>=1.0.0",
+]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/preddata"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "uv.lock",
+    "examples/replay_live_r2.py",
+]
