@@ -16,7 +16,7 @@ Start with our **[DuckDB & Polars Quickstart Guide](https://sardaukar.ai/docs/qu
 | **Hyperliquid Main-Dex Perps** | `hyperliquid_perps` | `HyperliquidBookReplayer` (`book_snapshots`, 1s `asset_ctxs`, Day-1 `funding_history`) | [Hyperliquid Perps Funding & Order Book Data](https://sardaukar.ai/datasets/hyperliquid-perps/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **Hyperliquid Spot** | `hyperliquid_spot` | `HyperliquidBookReplayer` (`book_snapshots`, `pair_symbol` `trades`, `asset_ctxs`) | [Hyperliquid Spot Trades & Order Book Data](https://sardaukar.ai/datasets/hyperliquid-spot/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **PopDEX Perpetuals** | `popdex` | `PopDEXBookReplayer` (`book_snapshots` 200-level + block-stamped `book_deltas`, `candles_1m`) | [PopDEX Perpetuals L2 Order Book Data](https://sardaukar.ai/datasets/popdex/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
-| **Cross-Venue Event Mapping** | `cross_venue` | `DataClient.download_event_mapping` (`event_mapping` 2-way & `event_mapping_3way` 3-way + 7 basis flags) | [Cross-Venue Event Mapping & Rule-Diff Dataset](https://sardaukar.ai/datasets/cross-venue-event-mapping/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
+| **Cross-Venue Event Mapping** | `cross_venue` | `DataClient.download_event_mapping` (2-way) & `DataClient.download_event_mapping_3way` (3-way + 7 basis flags) | [Cross-Venue Event Mapping & Rule-Diff Dataset](https://sardaukar.ai/datasets/cross-venue-event-mapping/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 
 ## Features
 - **Zero-Key Free Samples:** Download the keyless Polymarket US series catalog (`historical/venue=polymarket_us/dataset=series/part-0000.parquet`) and normalized 1st-of-month files (`dt=YYYY-MM-01`) with `api_key=None`.
@@ -70,9 +70,11 @@ hip3_snaps = client.download_hyperliquid_day("hip3", "book_snapshots", "2027-01-
 for book in HyperliquidBookReplayer(snapshots_paths=hip3_snaps).replay("xyz:NVDA", sample_every_ms=1000):
     print(book.exchange_ts_ms, book.best_bid, book.best_ask, book.imbalance(5))
 
-# Cross-Venue Event Mapping (Polymarket Global <-> Kalshi + 7 basis flags; Pro & Fund)
+# Cross-Venue Event Mapping (2-way Global <-> Kalshi & 3-way Global <-> US <-> Kalshi; Pro & Fund)
 # import os
-# mapping_files = DataClient(api_key=os.environ["SARDAUKAR_API_KEY"]).download_event_mapping("2026-12-26")
+# pro_client = DataClient(api_key=os.environ["SARDAUKAR_API_KEY"])
+# mapping_2way = pro_client.download_event_mapping("2026-12-29")
+# mapping_3way = pro_client.download_event_mapping_3way("2026-12-29")
 ```
 
 ## Empirical Microstructure Research
@@ -85,6 +87,7 @@ Reproducible DuckDB studies queried directly from Sardaukar Data's Cloudflare R2
 - **[Kalshi Order Book Liquidity, Binary Skew & 196 GB Archive](https://sardaukar.ai/research/kalshi-orderbook-liquidity/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — 18.72M deduplicated 24h fills ($783.04M taker cash), 741.3:1 L2 delta storm, 7.0¢ median spread, and 179.5x Day-1 archive expansion.
 
 ## Starter Scripts (`examples/`)
+- `examples/quickstart_jan1_all_venues.py` — Zero-key check across all 8 live venues on `2027-01-01` (with explicit fallback to Polymarket US `series` pre-Jan 1)
 - `examples/quickstart_duckdb_free_sample.py` — Zero-key DuckDB summary over free 1st-of-month samples
 - `examples/quickstart_polars_free_sample.py` — Zero-key Polars lazy scan & spread analysis
 - `examples/quickstart_multi_venue_replay.py` — Deterministic L2 replay across Hyperliquid, Polymarket US, and PopDEX

@@ -65,6 +65,8 @@ def test_client_blocks_private_prefix_and_routes_multi_venue_helpers(
     client.download_kalshi_day("book", "2027-01-01")
     client.download_popdex_day("book_deltas", "2027-01-01")
     client.download_historical_month("popdex", "candles_1m", "2026-08")
+    client.download_event_mapping("2026-12-29")
+    client.download_event_mapping_3way("2026-12-29")
 
     assert captured_prefixes == [
         "normalized/venue=polymarket/dataset=book_snapshots/dt=2027-01-01/",
@@ -76,7 +78,38 @@ def test_client_blocks_private_prefix_and_routes_multi_venue_helpers(
         "normalized/venue=kalshi/dataset=book/dt=2027-01-01/",
         "normalized/venue=popdex/dataset=book_deltas/dt=2027-01-01/",
         "historical/venue=popdex/dataset=candles_1m/ym=2026-08/",
+        "normalized/venue=cross_venue/dataset=event_mapping/dt=2026-12-29/",
+        "normalized/venue=cross_venue/dataset=event_mapping_3way/dt=2026-12-29/",
     ]
+
+
+def test_download_event_mapping_3way_downloads_listed_keys_with_force(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = DataClient(api_key="sd_test_key", cache_dir=tmp_path)
+    expected_key = "normalized/venue=cross_venue/dataset=event_mapping_3way/dt=2026-12-29/part-000.parquet"
+    list_calls: list[str] = []
+    download_calls: list[tuple[str, bool]] = []
+
+    def _fake_list(prefix: str = "normalized/", limit: int = 500) -> list[dict]:
+        list_calls.append(prefix)
+        return [{"key": expected_key, "size_bytes": 28920, "free_sample": False}]
+
+    def _fake_download(object_key: str, *, force: bool = False) -> Path:
+        download_calls.append((object_key, force))
+        out = tmp_path / object_key
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"PAR1testPAR1")
+        return out
+
+    monkeypatch.setattr(client, "list_catalog", _fake_list)
+    monkeypatch.setattr(client, "download_key", _fake_download)
+
+    paths = client.download_event_mapping_3way("2026-12-29", force=True)
+
+    assert list_calls == ["normalized/venue=cross_venue/dataset=event_mapping_3way/dt=2026-12-29/"]
+    assert download_calls == [(expected_key, True)]
+    assert paths == [tmp_path / expected_key]
 
 
 def test_hyperliquid_book_replayer(tmp_path: Path) -> None:

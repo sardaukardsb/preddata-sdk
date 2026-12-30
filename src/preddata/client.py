@@ -283,6 +283,12 @@ class DataClient:
         entries = self.list_catalog(prefix=prefix)
         return [self.download_key(e["key"], force=force) for e in entries]
 
+    def download_event_mapping_3way(self, dt: str, *, force: bool = False) -> list[Path]:
+        """Download canonical 3-way Polymarket Global <-> Polymarket US <-> Kalshi event mapping & 7-flag basis Parquet for a UTC day."""
+        prefix = f"normalized/venue={CROSS_VENUE_DATASET}/dataset=event_mapping_3way/dt={dt}/"
+        entries = self.list_catalog(prefix=prefix)
+        return [self.download_key(e["key"], force=force) for e in entries]
+
     @staticmethod
     def query_duckdb(paths: list[Path], sql_where: str = "", limit: int | None = None) -> list[tuple]:
         """Convenience DuckDB query helper over downloaded Parquet files."""
