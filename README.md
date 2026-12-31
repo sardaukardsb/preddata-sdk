@@ -10,7 +10,7 @@ Start with our **[DuckDB & Polars Quickstart Guide](https://sardaukar.ai/docs/qu
 |---|---|---|---|
 | **Polymarket Global** | `polymarket` | `PolymarketBookReplayer` (`book_snapshots` + `book_deltas`, wallet-tagged `historical/trades`) | [Polymarket Tick Data & Order Books](https://sardaukar.ai/datasets/polymarket-tick-data/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **Polymarket US (CFTC)** | `polymarket_us` | `PolymarketUSBookReplayer` (`book_snapshots`, live `trades`, CFTC `settlements`) | [Polymarket US Trades, L2 Books & Settlements](https://sardaukar.ai/datasets/polymarket-us/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
-| **Kalshi (CFTC DCM)** | `kalshi` | `KalshiBookReplayer` (`book` binary-complement YES/NO, `trades`, `ticker`, 196 GB Day-1 archive) | [Kalshi Tick Data, L2 Order Books & Trades](https://sardaukar.ai/datasets/kalshi/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
+| **Kalshi (CFTC DCM)** | `kalshi` | `KalshiBookReplayer` (`book` binary-complement YES/NO, `trades`, `ticker`, 196.13 GiB Day-1 archive) | [Kalshi Tick Data, L2 Order Books & Trades](https://sardaukar.ai/datasets/kalshi/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **Hyperliquid HIP-4 Outcomes** | `hyperliquid` | `HyperliquidBookReplayer` (`book_snapshots`, dual-wallet `trades`, `settled_outcomes`) | [Hyperliquid HIP-4 Outcome Market Data](https://sardaukar.ai/datasets/hyperliquid-hip4/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **Hyperliquid HIP-3 Builder Perps** | `hyperliquid_hip3` | `HyperliquidBookReplayer` (`book_snapshots`, 1s `asset_ctxs`, `funding_history`) | [Hyperliquid HIP-3 Builder Perps Data](https://sardaukar.ai/datasets/hyperliquid-hip3/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
 | **Hyperliquid Main-Dex Perps** | `hyperliquid_perps` | `HyperliquidBookReplayer` (`book_snapshots`, 1s `asset_ctxs`, Day-1 `funding_history`) | [Hyperliquid Perps Funding & Order Book Data](https://sardaukar.ai/datasets/hyperliquid-perps/?utm_source=github&utm_medium=referral&utm_campaign=sdk) |
@@ -84,7 +84,27 @@ Reproducible DuckDB studies queried directly from Sardaukar Data's Cloudflare R2
 - **[Hyperliquid HIP-4 Wallet Concentration & Spread Barbell](https://sardaukar.ai/research/hip4-wallet-concentration/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — 710,841 fills across 1,167 wallets (Top 10 = 63.92% of two-sided flow), 1.87¢ median vs. 99.94¢ p90 spread barbell, and pre-settlement capture.
 - **[Hyperliquid HIP-3 Weekend Dislocation & 1s Funding](https://sardaukar.ai/research/hip3-weekend-basis/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — $4.63B parked weekend OI (-1.1%), -87.5% volume drop, 2.0x–3.6x mark-oracle basis widening, and 1-second funding spikes up to +122.47% ann.
 - **[Polymarket Nov 2024 Wallet Concentration & Fill Regimes](https://sardaukar.ai/research/polymarket-election-wallet-concentration/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — 567,930 fills across 89,474 wallets ($267.97M 12-market slice), Top 1% = 76.81% share, and 6.7x NBA vs. Election fill regimes.
-- **[Kalshi Order Book Liquidity, Binary Skew & 196 GB Archive](https://sardaukar.ai/research/kalshi-orderbook-liquidity/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — 18.72M deduplicated 24h fills ($783.04M taker cash), 741.3:1 L2 delta storm, 7.0¢ median spread, and 179.5x Day-1 archive expansion.
+- **[Kalshi Order Book Liquidity, Binary Skew & 196.13 GiB Archive](https://sardaukar.ai/research/kalshi-orderbook-liquidity/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** — 18.72M deduplicated 24h fills ($783.04M taker cash), 741.3:1 L2 delta storm, 7.0¢ median spread, and 179.5x Day-1 archive expansion.
+
+## API Keys, History Windows & Desk Pilots
+
+Local L2 order-book replay (`PolymarketBookReplayer`, `PolymarketUSBookReplayer`, `KalshiBookReplayer`, `HyperliquidBookReplayer`, `PopDEXBookReplayer`), Polymarket US series metadata, and 1st-of-month normalized partitions (`dt=YYYY-MM-01`) require no API key. Paid keys unlock trailing and Day-1 history on [sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk):
+
+| Plan | Monthly Rate | Billing & History Depth | Key Allowances |
+|---|---:|---|---|
+| **Academic (`.edu`)** | `$350/mo` | Quarterly `365d` · Annual `2y` | Core 8-venue ticks & books · single IP |
+| **Solo** | `$650/mo` | Monthly `120d` · Quarterly `365d` · Annual `2y` | Core 8-venue ticks & books · single IP |
+| **Pro** | `$1,500/mo` | Monthly `120d` · Quarterly `365d` · Annual `3y` (incl. Nov 2024 election) | Adds wallet-tagged Polymarket fills + hourly 2-way/3-way `event_mapping` · single IP |
+| **Fund / Desk** | `$4,500/mo` | Monthly `120d` · Quarterly `365d` · Annual **Full Day-1 (`2020/2021+`)** | All datasets · up to 10 multi-IP keys · bulk R2 sync · invoice/wire & 30-day pilot |
+
+Self-serve Stripe Checkout and 30-day desk pilot / invoice requests are available on [sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk).
+
+## Local Verification (No API Key)
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
 
 ## Starter Scripts (`examples/`)
 - `examples/quickstart_jan1_all_venues.py` — Zero-key check across all 8 live venues on `2027-01-01` (with explicit fallback to Polymarket US `series` pre-Jan 1)
@@ -94,6 +114,7 @@ Reproducible DuckDB studies queried directly from Sardaukar Data's Cloudflare R2
 
 ## Documentation & License
 
+- Pricing, Plans & 30-Day Desk Pilots: [https://sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk)
 - Quickstart & Free Samples: [https://sardaukar.ai/docs/quickstart/](https://sardaukar.ai/docs/quickstart/?utm_source=github&utm_medium=referral&utm_campaign=sdk)
 - Python L2 Order Book Replay Guide: [https://sardaukar.ai/docs/orderbook-replay/](https://sardaukar.ai/docs/orderbook-replay/?utm_source=github&utm_medium=referral&utm_campaign=sdk)
 - DuckDB Parquet SQL Recipes: [https://sardaukar.ai/docs/duckdb-parquet-recipes/](https://sardaukar.ai/docs/duckdb-parquet-recipes/?utm_source=github&utm_medium=referral&utm_campaign=sdk)
