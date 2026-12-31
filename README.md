@@ -88,7 +88,7 @@ Reproducible DuckDB studies queried directly from Sardaukar Data's Cloudflare R2
 
 ## API Keys, History Windows & Desk Pilots
 
-Local L2 order-book replay (`PolymarketBookReplayer`, `PolymarketUSBookReplayer`, `KalshiBookReplayer`, `HyperliquidBookReplayer`, `PopDEXBookReplayer`), Polymarket US series metadata, and 1st-of-month normalized partitions (`dt=YYYY-MM-01`) require no API key. Paid keys unlock trailing and Day-1 history on [sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk):
+Local L2 order-book replay (`PolymarketBookReplayer`, `PolymarketUSBookReplayer`, `KalshiBookReplayer`, `HyperliquidBookReplayer`, `PopDEXBookReplayer`), Polymarket US series metadata, and 1st-of-month normalized partitions (`dt=YYYY-MM-01`) require no API key. Paid keys unlock trailing and Day-1 history on [sardaukar.ai/#pricing](https://sardaukar.ai/?utm_source=github&utm_medium=referral&utm_campaign=sdk#pricing):
 
 | Plan | Monthly Rate | Billing & History Depth | Key Allowances |
 |---|---:|---|---|
@@ -97,7 +97,7 @@ Local L2 order-book replay (`PolymarketBookReplayer`, `PolymarketUSBookReplayer`
 | **Pro** | `$1,500/mo` | Monthly `120d` · Quarterly `365d` · Annual `3y` (incl. Nov 2024 election) | Adds wallet-tagged Polymarket fills + hourly 2-way/3-way `event_mapping` · single IP |
 | **Fund / Desk** | `$4,500/mo` | Monthly `120d` · Quarterly `365d` · Annual **Full Day-1 (`2020/2021+`)** | All datasets · up to 10 multi-IP keys · bulk R2 sync · invoice/wire & 30-day pilot |
 
-Self-serve Stripe Checkout and 30-day desk pilot / invoice requests are available on [sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk).
+Self-serve Stripe Checkout and 30-day desk pilot / invoice requests are available on [sardaukar.ai/#pricing](https://sardaukar.ai/?utm_source=github&utm_medium=referral&utm_campaign=sdk#pricing).
 
 ## Local Verification (No API Key)
 
@@ -114,7 +114,7 @@ pytest
 
 ## Documentation & License
 
-- Pricing, Plans & 30-Day Desk Pilots: [https://sardaukar.ai/#pricing](https://sardaukar.ai/#pricing?utm_source=github&utm_medium=referral&utm_campaign=sdk)
+- Pricing, Plans & 30-Day Desk Pilots: [https://sardaukar.ai/#pricing](https://sardaukar.ai/?utm_source=github&utm_medium=referral&utm_campaign=sdk#pricing)
 - Quickstart & Free Samples: [https://sardaukar.ai/docs/quickstart/](https://sardaukar.ai/docs/quickstart/?utm_source=github&utm_medium=referral&utm_campaign=sdk)
 - Python L2 Order Book Replay Guide: [https://sardaukar.ai/docs/orderbook-replay/](https://sardaukar.ai/docs/orderbook-replay/?utm_source=github&utm_medium=referral&utm_campaign=sdk)
 - DuckDB Parquet SQL Recipes: [https://sardaukar.ai/docs/duckdb-parquet-recipes/](https://sardaukar.ai/docs/duckdb-parquet-recipes/?utm_source=github&utm_medium=referral&utm_campaign=sdk)

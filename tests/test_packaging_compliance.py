@@ -99,6 +99,10 @@ def test_readme_and_license_are_compliant_for_public_github_and_pypi() -> None:
         expected_url = f"https://sardaukar.ai{path}{GITHUB_UTM}"
         assert expected_url in readme, f"Missing GitHub UTM backlink {expected_url} in sdk/README.md"
 
+    # Pricing anchor links must put query parameters BEFORE #pricing so browser scroll & UTM tracking both work
+    assert f"https://sardaukar.ai/{GITHUB_UTM}#pricing" in readme
+    assert "#pricing?utm_" not in readme
+
     # MIT License file present
     assert "MIT License" in license_text
     assert "Sardaukar Data" in license_text
