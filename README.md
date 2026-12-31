@@ -1,8 +1,67 @@
-# preddata-sdk (`0.2.0`)
+# preddata-sdk (PyPI 0.2.1)
 
 Official open-source Python SDK and deterministic client-side L2 order-book replayers for **[Sardaukar Data](https://sardaukar.ai/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** (`api.sardaukar.ai`).
 
 Start with our **[DuckDB & Polars Quickstart Guide](https://sardaukar.ai/docs/quickstart/?utm_source=github&utm_medium=referral&utm_campaign=sdk)** to query a free keyless Parquet sample in 30 seconds, explore the **[Python L2 Order Book Replay Guide](https://sardaukar.ai/docs/orderbook-replay/?utm_source=github&utm_medium=referral&utm_campaign=sdk)**, or copy runnable queries from our **[DuckDB Parquet SQL Recipes](https://sardaukar.ai/docs/duckdb-parquet-recipes/?utm_source=github&utm_medium=referral&utm_campaign=sdk)**.
+
+## Quickstart without an API key
+
+Use [preddata-sdk 0.2.1 from PyPI](https://pypi.org/project/preddata-sdk/0.2.1/) in a fresh Python 3.10+ environment. Run these commands outside the source checkout so Python loads the installed package.
+
+```bash
+python -m pip install --upgrade preddata-sdk==0.2.1
+python -m preddata.quickstart
+```
+
+The command looks for the smallest free Polymarket trades file from the first day of the current month (UTC). It prints the filename, size and row count. If no trades file is listed, it reports that and shows a separate count for [Polymarket US series metadata](https://api.sardaukar.ai/v1/files/historical/venue=polymarket_us/dataset=series/part-0000.parquet). Series metadata describes markets and contains no trades.
+
+To check a specific month, pass `--month YYYY-MM`. Add `--all-venues` for one file per venue. Add `--require-all` to download fresh files and exit with an error if any requested sample is missing. This mode never counts metadata as a sample. Use `--hour 00` to request only the first UTC hour.
+
+### Read the series catalog from Python
+
+This small download works independently of the monthly publication schedule.
+
+```python
+from preddata import DataClient
+
+client = DataClient(api_key=None)
+series = client.download_historical("polymarket_us", "series", max_files=1)
+if series:
+    print(client.query_duckdb(series, limit=5))
+else:
+    print("No series file is listed.")
+```
+
+### Replay one hour of Polymarket US order books
+
+This optional example uses an actual market from the downloaded snapshots. The file can be tens of megabytes. An empty list means the requested hour is unavailable.
+
+```python
+from datetime import datetime, timezone
+
+import duckdb
+from preddata import DataClient, PolymarketUSBookReplayer
+
+client = DataClient(api_key=None)
+month = datetime.now(timezone.utc).strftime("%Y-%m")
+files = client.download_free_sample("polymarket_us", "book_snapshots", month, hours=["00"])
+if not files:
+    print(f"No book snapshots listed for {month}-01 at 00 UTC.")
+else:
+    with duckdb.connect() as con:
+        market = con.execute(
+            "SELECT market_slug FROM read_parquet(?) WHERE market_slug <> '' LIMIT 1",
+            [[str(path) for path in files]],
+        ).fetchone()
+    if market:
+        replay = PolymarketUSBookReplayer(snapshots_paths=files)
+        book = next(replay.replay(market[0]))
+        print(market[0], book.exchange_ts_ms, book.best_bid, book.best_ask)
+    else:
+        print("No market in the selected hour.")
+```
+
+For Polars, install `python -m pip install "preddata-sdk[polars]==0.2.1"`. See the [order book replay guide](https://sardaukar.ai/docs/orderbook-replay/?utm_source=github&utm_medium=referral&utm_campaign=sdk) for other venues and [DuckDB recipes](https://sardaukar.ai/docs/duckdb-parquet-recipes/?utm_source=github&utm_medium=referral&utm_campaign=sdk) for additional queries.
 
 ## Supported Live Venues (All 8 Live Venues + Cross-Venue Mapping)
 
@@ -24,59 +83,6 @@ Start with our **[DuckDB & Polars Quickstart Guide](https://sardaukar.ai/docs/qu
 - **Cross-Venue Event Mapping & Basis Signals:** Pull daily 2-way (`Polymarket Global <-> Kalshi`) and 3-way (`Polymarket Global <-> Polymarket US <-> Kalshi`) canonical event mappings with automated 7-flag settlement-rule diff signals.
 - **DuckDB / Polars / PyArrow Native:** Local file caching with Hive-partitioned paths + ready-to-run starter scripts in `examples/`.
 
-## Installation
-
-```bash
-pip install preddata-sdk
-# Optional Polars helper extra:
-pip install "preddata-sdk[polars]"
-```
-
-## Quickstart (No API Key Required)
-
-See the [Sardaukar Data Quickstart](https://sardaukar.ai/docs/quickstart/?utm_source=github&utm_medium=referral&utm_campaign=sdk), [Python L2 Order Book Replay Guide](https://sardaukar.ai/docs/orderbook-replay/?utm_source=github&utm_medium=referral&utm_campaign=sdk), and [DuckDB Parquet SQL Recipes](https://sardaukar.ai/docs/duckdb-parquet-recipes/?utm_source=github&utm_medium=referral&utm_campaign=sdk) for full catalog inspection and SQL cookbooks.
-
-```python
-from preddata import (
-    DataClient,
-    HyperliquidBookReplayer,
-    KalshiBookReplayer,
-    PolymarketBookReplayer,
-)
-
-client = DataClient(api_key=None)  # No API key needed for free samples
-
-# Immediate reader test: 300 Polymarket US series records (metadata only)
-series_files = client.download_historical("polymarket_us", "series", max_files=1)
-print(client.query_duckdb(series_files, limit=5))
-
-# Polymarket Global — First-of-month normalized L2 snapshots + deltas (dt=YYYY-MM-01)
-snaps  = client.download_free_sample("polymarket", "book_snapshots", "2027-01")
-deltas = client.download_free_sample("polymarket", "book_deltas",    "2027-01")
-for book in PolymarketBookReplayer(snapshots_paths=snaps, deltas_paths=deltas).replay(
-    asset_id="217426...", sample_every_ms=1000
-):
-    print(book.exchange_ts_ms, book.best_bid, book.best_ask, book.vwap_for_notional("BUY", 5_000))
-
-# Kalshi (CFTC DCM) — Deterministic binary-complement YES/NO L2 book replay
-kalshi_book = client.download_free_sample("kalshi", "book", "2027-01", hours=["00"])
-for book in KalshiBookReplayer(book_paths=kalshi_book).replay(
-    market_ticker="KXBTC-27JAN01-B100000", sample_every_ms=1000
-):
-    print(book.exchange_ts_ms, book.best_bid, book.best_ask, book.imbalance(5))
-
-# Hyperliquid HIP-3 / HIP-4 / Main-Dex Perps / Spot
-hip3_snaps = client.download_hyperliquid_day("hip3", "book_snapshots", "2027-01-01", hours=["00"])
-for book in HyperliquidBookReplayer(snapshots_paths=hip3_snaps).replay("xyz:NVDA", sample_every_ms=1000):
-    print(book.exchange_ts_ms, book.best_bid, book.best_ask, book.imbalance(5))
-
-# Cross-Venue Event Mapping (2-way Global <-> Kalshi & 3-way Global <-> US <-> Kalshi; Pro & Fund)
-# import os
-# pro_client = DataClient(api_key=os.environ["SARDAUKAR_API_KEY"])
-# mapping_2way = pro_client.download_event_mapping("2026-12-29")
-# mapping_3way = pro_client.download_event_mapping_3way("2026-12-29")
-```
-
 ## Empirical Microstructure Research
 
 Reproducible DuckDB studies queried directly from Sardaukar Data's Cloudflare R2 Zstd Parquet archive ([browse all studies](https://sardaukar.ai/research/?utm_source=github&utm_medium=referral&utm_campaign=sdk)):
@@ -92,22 +98,24 @@ Local L2 order-book replay (`PolymarketBookReplayer`, `PolymarketUSBookReplayer`
 
 | Plan | Monthly Rate | Billing & History Depth | Key Allowances |
 |---|---:|---|---|
-| **Academic (`.edu`)** | `$350/mo` | Quarterly `365d` · Annual `2y` | Core 8-venue ticks & books · single IP |
-| **Solo** | `$650/mo` | Monthly `120d` · Quarterly `365d` · Annual `2y` | Core 8-venue ticks & books · single IP |
+| **Academic (`.edu`)** | `$350/mo` | Quarterly `365d` · Annual `2y` | Core datasets · single IP |
+| **Solo** | `$650/mo` | Monthly `120d` · Quarterly `365d` · Annual `2y` | Core datasets · single IP |
 | **Pro** | `$1,500/mo` | Monthly `120d` · Quarterly `365d` · Annual `3y` (incl. Nov 2024 election) | Adds wallet-tagged Polymarket fills + hourly 2-way/3-way `event_mapping` · single IP |
 | **Fund / Desk** | `$4,500/mo` | Monthly `120d` · Quarterly `365d` · Annual **Full Day-1 (`2020/2021+`)** | All datasets · up to 10 multi-IP keys · bulk R2 sync · invoice/wire & 30-day pilot |
 
 Self-serve Stripe Checkout and 30-day desk pilot / invoice requests are available on [sardaukar.ai/#pricing](https://sardaukar.ai/?utm_source=github&utm_medium=referral&utm_campaign=sdk#pricing).
 
-## Local Verification (No API Key)
+## Test the source checkout
+
+Use a separate virtual environment for development. An editable install replaces the PyPI package in that environment.
 
 ```bash
-pip install -e ".[dev]"
-pytest
+python -m pip install -e ".[dev]"
+python -m pytest
 ```
 
 ## Starter Scripts (`examples/`)
-- `examples/quickstart_jan1_all_venues.py` — Zero-key check across all 8 live venues on `2027-01-01` (with explicit fallback to Polymarket US `series` pre-Jan 1)
+- `examples/quickstart_jan1_all_venues.py` — Checks all eight venues for a given month (`--month YYYY-MM`) and falls back to Polymarket US series metadata if no samples are listed.
 - `examples/quickstart_duckdb_free_sample.py` — Zero-key DuckDB summary over free 1st-of-month samples
 - `examples/quickstart_polars_free_sample.py` — Zero-key Polars lazy scan & spread analysis
 - `examples/quickstart_multi_venue_replay.py` — Deterministic L2 replay across Hyperliquid, Polymarket US, and PopDEX
