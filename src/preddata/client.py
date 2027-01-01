@@ -8,6 +8,8 @@ from typing import Any
 import duckdb
 import httpx
 
+from preddata import __version__
+
 SUPPORTED_VENUES: tuple[str, ...] = (
     "polymarket",
     "polymarket_us",
@@ -89,7 +91,7 @@ class DataClient:
         self.timeout_sec = timeout_sec
 
     def _headers(self) -> dict[str, str]:
-        headers = {"User-Agent": "preddata-sdk/0.2.0"}
+        headers = {"User-Agent": f"preddata-sdk/{__version__}"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         return headers
@@ -184,6 +186,9 @@ class DataClient:
         """
         Download zero-key free sample Parquet files for the 1st UTC day of `sample_month`
         (`YYYY-MM` or `YYYY-MM-01`).
+
+        An empty list means the catalog has no matching partitions. Check for
+        files before replaying a book or querying Parquet.
         """
         dt = _normalize_sample_date(sample_month)
         return self.download_day(venue, dataset, dt, hours=hours, force=force)

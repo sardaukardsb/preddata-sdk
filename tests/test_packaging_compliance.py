@@ -1,4 +1,4 @@
-"""PyPI & public GitHub packaging compliance checks for preddata-sdk v0.2.0."""
+"""PyPI and public GitHub packaging compliance checks for preddata-sdk."""
 
 from __future__ import annotations
 
@@ -24,7 +24,12 @@ def test_pyproject_metadata_is_pypi_compliant_and_uniform_across_all_8_venues() 
     project = data["project"]
 
     assert project["name"] == "preddata-sdk"
-    assert project["version"] == __version__ == "0.2.0"
+    assert project["version"] == __version__ == "0.2.1"
+    readme = (SDK_ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"preddata-sdk=={__version__}" in readme
+    assert "python -m preddata.quickstart" in readme
+    from preddata.quickstart import main
+    assert callable(main)
     assert project["readme"] == "README.md"
     assert project["license"] == {"text": "MIT"}
     assert data["build-system"]["build-backend"] == "hatchling.build"

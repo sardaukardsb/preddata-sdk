@@ -1,5 +1,7 @@
 """preddata: Multi-venue Python SDK & deterministic client-side L2 order-book replayers."""
 
+__version__ = "0.2.1"
+
 from preddata.client import (
     CROSS_VENUE_DATASET,
     HYPERLIQUID_VENUE_ALIASES,
@@ -27,4 +29,3 @@ __all__ = [
     "PopDEXBookReplayer",
     "SUPPORTED_VENUES",
 ]
-__version__ = "0.2.0"

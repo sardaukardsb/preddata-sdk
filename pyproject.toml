@@ -1,6 +1,6 @@
 [project]
 name = "preddata-sdk"
-version = "0.2.0"
+version = "0.2.1"
 description = "Open-source Python client & deterministic multi-venue L2 order-book replayers for Sardaukar Data Parquet archives"
 readme = "README.md"
 license = { text = "MIT" }
@@ -45,7 +45,13 @@ build-backend = "hatchling.build"
 packages = ["src/preddata"]
 
 [tool.hatch.build.targets.sdist]
-exclude = [
-    "uv.lock",
-    "examples/replay_live_r2.py",
+# The SDK lives inside a larger repository. Package only public SDK files.
+include = [
+    "/src/preddata/*.py",
+    "/examples/quickstart_*.py",
+    "/tests/test_*.py",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
 ]
+exclude = ["/tests/test_packaging_compliance.py"]

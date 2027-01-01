@@ -1,4 +1,4 @@
-"""Unit tests for preddata-sdk v0.2.0 multi-venue client helpers and L2 book replayers."""
+"""Unit tests for preddata-sdk multi-venue client helpers and L2 book replayers."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from preddata import (
 
 
 def test_version_and_supported_venues() -> None:
-    assert __version__ == "0.2.0"
+    assert __version__ == "0.2.1"
     assert SUPPORTED_VENUES == (
         "polymarket",
         "polymarket_us",

@@ -7,6 +7,7 @@ Requires optional extra: `pip install "preddata-sdk[polars]"` (or `pip install p
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 
 from preddata import DataClient
 
@@ -22,7 +23,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze free 1st-of-month samples with Polars.")
     parser.add_argument("--venue", default="hyperliquid_hip3", help="Target venue name.")
     parser.add_argument("--dataset", default="book_snapshots", help="Target normalized dataset.")
-    parser.add_argument("--month", default="2027-01", help="Sample month (YYYY-MM).")
+    parser.add_argument("--month", default=datetime.now(timezone.utc).strftime("%Y-%m"), help="Sample month (YYYY-MM).")
     parser.add_argument("--hour", default="00", help="UTC hour partition (00..23).")
     args = parser.parse_args()
 
